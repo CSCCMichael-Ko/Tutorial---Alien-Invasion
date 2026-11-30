@@ -55,8 +55,15 @@ class AlienInvasion:
 
         self.ship = Ship(self)
         self.arsenal = Arsenal(self)
+
+        # Laser sound
         self.laser_sound = pygame.mixer.Sound(self.settings.laser_sound_file)
         self.laser_sound.set_volume(0.5)
+
+        # Explosion sound
+        self.explosion_sound = pygame.mixer.Sound(self.settings.explosion_sound_file)
+        self.explosion_sound.set_volume(self.settings.explosion_volume)
+
         self.fleet = AlienFleet(self)
         self.aliens = self.fleet.aliens
 
@@ -146,6 +153,7 @@ class AlienInvasion:
         collisions = pygame.sprite.groupcollide(self.arsenal.arsenal, self.aliens, True, True)
 
         if collisions:
+            self.explosion_sound.play()
             for aliens in collisions.values():
                 self.stats.score += self.settings.alien_points * len(aliens)
             self.sb.prep_score()

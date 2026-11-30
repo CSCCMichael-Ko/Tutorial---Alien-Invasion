@@ -11,6 +11,7 @@ Starter Code: Based on the Textbook
 Source(s) for Alien Assets: 
 - https://www.vecteezy.com/vector-art/1391609-set-of-video-game-space-icons
 - https://mixkit.co/free-sound-effects/space-shooter/
+- https://pixabay.com/sound-effects/search/sound%20spaceship/
 """
 
 from pathlib import Path
@@ -48,8 +49,8 @@ class Settings:
         self.fleet_spacing = 1.1
 
         # Explosion sound
-        # self.explosion_sound_file = 
-        # self.explosion_volume = 
+        self.explosion_sound_file = Path.cwd() / 'sound' / 'explosion.wav'
+        self.explosion_volume = 0.6
 
         # How quickly the game speeds up
         self.speedup_scale = 1.1
