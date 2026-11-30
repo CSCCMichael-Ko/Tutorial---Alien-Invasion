@@ -1,6 +1,9 @@
 ## Video Link (Milestone #1): 
 https://youtu.be/qbKPF_o_e5A
 
+## Video Link (Milestone #2):
+https://youtu.be/gCz4lg0LgNE
+
 # Tutorial - Alien Invasion
 This is the repository for the Tutorial: Alien Invasion
 
