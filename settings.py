@@ -4,13 +4,14 @@ File Name: settings.py
 Program Name: Alien Shooter (Retro) - Track #2
 Class: CSCI-1511-W03L (Python Programming)
 Professor: Travis Burke
-Date: 11/15/2026
+Date: 11/15/2026 (11/29/2026)
 Purpose: Stores game settings (screen, ship, laser, sound, and alien) and pathlib to the images/sound
 Starter Code: Based on the Textbook
 - Watched Video(s) in Blackboard under Chapter 12: Alien Invasion Tutorials
 Source(s) for Alien Assets: 
 - https://www.vecteezy.com/vector-art/1391609-set-of-video-game-space-icons
 - https://mixkit.co/free-sound-effects/space-shooter/
+- https://pixabay.com/sound-effects/search/sound%20spaceship/
 """
 
 from pathlib import Path
@@ -39,7 +40,17 @@ class Settings:
 
         # Alien settings 
         self.fleet_drop_speed = 10
-        self.alien_file = Path.cwd() / 'images'  'alien0.png'
+        self.alien_file = Path.cwd() / 'images' / 'alien1.png'
+        self.alien_width = 60
+        self.alien_height = 80
+
+        # Fleet formation
+        self.fleet_rows = 8
+        self.fleet_spacing = 1.1
+
+        # Explosion sound
+        self.explosion_sound_file = Path.cwd() / 'sound' / 'explosion.wav'
+        self.explosion_volume = 0.6
 
         # How quickly the game speeds up
         self.speedup_scale = 1.1
@@ -55,7 +66,7 @@ class Settings:
         """Initialize settings that change throughout the game."""
         self.ship_speed = 2
         self.bullet_speed = 2.5
-        self.alien_speed = 0.7
+        self.alien_speed = 1.5
 
         # fleet_direction of 1 represents right; -1 represents left.
         self.fleet_direction = 1

@@ -4,7 +4,7 @@ File Name: alien_invasion.py
 Program Name: Alien Shooter (Retro) - Track #2
 Class: CSCI-1511-W03L (Python Programming)
 Professor: Travis Burke
-Date: 11/15/2026
+Date: 11/15/2026 (11/29/2026)
 Purpose: Main game file. Sets up the window, custom background, ship, aliens, laser sound. Runs the game loop.
 - Some code has been isolated (Code Isolation) for Milestone #1. 
 Starter Code: Used the textbook as well as outside sources (websites) to learn more abot topics covered in textbook. 
@@ -12,21 +12,22 @@ Starter Code: Used the textbook as well as outside sources (websites) to learn m
 Source(s) for Alien Assets: 
 - https://www.vecteezy.com/vector-art/1391609-set-of-video-game-space-icons
 - https://mixkit.co/free-sound-effects/space-shooter/
+- https://pixabay.com/sound-effects/search/sound%20spaceship/
 """
 
 import sys
-# from time import sleep
+from time import sleep
 
 import pygame
 
 from settings import Settings
-# from game_stats import GameStats
+from game_stats import GameStats
 # from scoreboard import Scoreboard
 # from button import Button
 from ship import Ship
-# from bullet import Bullet
-# from alien import Alien
+from bullet import Bullet
 from arsenal import Arsenal
+from alien_fleet import AlienFleet
 
 class AlienInvasion:
     """Overall class to manage game assets and behavior."""
@@ -44,66 +45,36 @@ class AlienInvasion:
 
         # Loading the background image and putting it to the screen
         self.bg = pygame.image.load(self.settings.bg_file)
-        self.bg = pygame.transform.scale(self.bg, 
+        self.bg = pygame.transform.scale(self.bg,
             (self.settings.screen_width, self.settings.screen_height)
             )
 
-        # Create an instance to store game statistics, 
+        # Create an instance to store game statistics,
         # and create a scoreboard
-        # self.stats = GameStats(self)
+        self.stats = GameStats(self)
         # self.sb = Scoreboard(self)
 
         self.ship = Ship(self)
         self.arsenal = Arsenal(self)
+
+        # Laser sound
         self.laser_sound = pygame.mixer.Sound(self.settings.laser_sound_file)
         self.laser_sound.set_volume(0.5)
-        # self.aliens = pygame.sprite.Group()
 
-        # self._create_fleet()
+        # Explosion sound
+        self.explosion_sound = pygame.mixer.Sound(self.settings.explosion_sound_file)
+        self.explosion_sound.set_volume(self.settings.explosion_volume)
 
-        # Start Alien Invasion in an active state.
+        self.fleet = AlienFleet(self)
+        self.aliens = self.fleet.aliens
+
+        self.fleet.create_fleet()
+
+        # Start Alien Invasion in an active state (Milestone 2)
         self.game_active = True
 
         # Make the Play Button
         # self.play_button = Button(self, "Play")
-
-    # def _create_fleet(self):
-    #     """Create the fleet of aliens."""
-    #     # Create an alien and keep adding aliens until there's no room left.
-    #     # Spacing between aliens is one alien width and one alien height.
-    #     alien = Alien(self)
-    #     alien_width, alien_height = alien.rect.size
-
-    #     current_x, current_y = alien_width, alien_height
-    #     while current_y < (self.settings.screen_height - 3 * alien_height):
-    #         while current_x < (self.settings.screen_width - 2 * alien_width):
-    #             self._create_alien(current_x, current_y)
-    #             current_x += 2 * alien_width
-
-    #         # Finished a row; reset x value, and increment y value.
-    #         current_x = alien_width
-    #         current_y += 2 * alien_height
-
-    # def _create_alien(self, x_position, y_position):
-    #     """Create an alien and place it in a row."""
-    #     new_alien = Alien(self)
-    #     new_alien.x = x_position
-    #     new_alien.rect.x = x_position
-    #     new_alien.rect.y = y_position
-    #     self.aliens.add(new_alien)
-
-    # def _check_fleet_edges(self):
-    #     """Respond appropriately if any aliens have reached an edge."""
-    #     for alien in self.aliens.sprites():
-    #         if alien.check_edges():
-    #             self._change_fleet_direction()
-    #             break
-
-    # def _change_fleet_direction(self):
-    #     """Drop the entire fleet and change the fleet's direction."""
-    #     for alien in self.aliens.sprites():
-    #         alien.rect.y += self.settings.fleet_drop_speed
-    #     self.settings.fleet_direction *= -1
 
     def run_game(self):
         """Start the main loop for the game."""
@@ -113,8 +84,8 @@ class AlienInvasion:
             if self.game_active:
                 self.ship.update()
                 self.arsenal.update_arsenal()
-                # self._check_bullet_alien_collisions()
-                # self._update_aliens()
+                self._check_bullet_alien_collisions()
+                self._update_aliens()
 
             self._update_screen()
             self.clock.tick(60)
@@ -129,33 +100,33 @@ class AlienInvasion:
             elif event.type == pygame.KEYUP:
                 self._check_keyup_events(event)
             # elif event.type == pygame.MOUSEBUTTONDOWN:
-            #     mouse_pos = pygame.mouse.get_pos()
-            #     self._check_play_button(mouse_pos)
+                # mouse_pos = pygame.mouse.get_pos()
+                # self._check_play_button(mouse_pos)
 
     # def _check_play_button(self, mouse_pos):
-    #     """Start a new game when the player clicks Play."""
-    #     button_clicked = self.play_button.rect.collidepoint(mouse_pos)
-    #     if button_clicked and not self.game_active:
-    #         # Reset the game settings
-    #         self.settings.initialize_dynamic_settings()
+        # """Start a new game when the player clicks Play."""
+        # button_clicked = self.play_button.rect.collidepoint(mouse_pos)
+        # if button_clicked and not self.game_active:
+            # # Reset the game settings
+            # self.settings.initialize_dynamic_settings()
 
-    #         # Reset the game statistics
-    #         self.stats.reset_stats()
-    #         self.sb.prep_score()
-    #         self.sb.prep_level()
-    #         self.sb.prep_ships()
-    #         self.game_active = True
+            # # Reset the game statistics
+            # self.stats.reset_stats()
+            # self.sb.prep_score()
+            # self.sb.prep_level()
+            # self.sb.prep_ships()
+            # self.game_active = True
 
-    #         # Get rid of any remaining bullets and aliens 
-    #         self.arsenal.arsenal.empty()
-    #         self.aliens.empty()
+            # # Get rid of any remaining bullets and aliens
+            # self.arsenal.arsenal.empty()
+            # self.aliens.empty()
 
-    #         # Create a new fleet and center the ship
-    #         self._create_fleet()
-    #         self.ship.center_ship()
+            # # Create a new fleet and center the ship
+            # self.fleet.create_fleet()
+            # self.ship.center_ship()
 
-    #         # Hide the mouse cursor 
-    #         pygame.mouse.set_visible(False)
+            # # Hide the mouse cursor
+            # pygame.mouse.set_visible(False)
 
     def _check_keydown_events(self, event):
         """Respond to keypresses."""
@@ -177,83 +148,84 @@ class AlienInvasion:
         elif event.key == pygame.K_LEFT:
             self.ship.moving_left = False
 
-    # def _check_bullet_alien_collisions(self):
-    #     """Respond to bullet-alien collisions."""
-    #     # Remove any bullets and aliens that have collided.
-    #     collisions = pygame.sprite.groupcollide(self.arsenal.arsenal, self.aliens, True, True)
+    def _check_bullet_alien_collisions(self):
+        """Respond to bullet-alien collisions."""
+        # Remove any bullets and aliens that have collided.
+        collisions = pygame.sprite.groupcollide(self.arsenal.arsenal, self.aliens, True, True)
 
-    #     if collisions:
-    #         for aliens in collisions.values():
-    #             self.stats.score += self.settings.alien_points * len(aliens)
-    #         self.sb.prep_score()
-    #         self.sb.check_high_score()
-        
-    #     if not self.aliens:
-    #         # Destroy existing bullets and create new fleet.
-    #         self.arsenal.arsenal.empty()
-    #         self._create_fleet()
-    #         self.settings.increase_speed()
+        if collisions:
+            self.explosion_sound.play()
+            # for aliens in collisions.values():
+                # self.stats.score += self.settings.alien_points * len(aliens)
+            # self.sb.prep_score()
+            # self.sb.check_high_score()
 
-    #         # Increase level.
-    #         self.stats.level += 1
-    #         self.sb.prep_level()
+        if not self.aliens:
+            # Destroy existing bullets and create new fleet.
+            self.arsenal.arsenal.empty()
+            self.fleet.create_fleet()
+            self.settings.increase_speed()
 
-    # def _ship_hit(self):
-    #     """Respond to the ship being hit by an alien."""
-    #     if self.stats.ships_left > 0:
-    #         # Decrement ships_left, and update scoreboard.
-    #         self.stats.ships_left -= 1
-    #         self.sb.prep_ships()
-            
-    #         # Get rid of any remaining bullets and aliens.
-    #         self.arsenal.arsenal.empty()
-    #         self.aliens.empty()
-            
-    #         # Create a new fleet and center the ship.
-    #         self._create_fleet()
-    #         self.ship.center_ship()
-            
-    #         # Pause. 
-    #         sleep(0.5)
-    #     else:
-    #         self.game_active = False
-    #         pygame.mouse.set_visible(True)
+            # # Increase level.
+            # self.stats.level += 1
+            # self.sb.prep_level()
 
-    # def _update_aliens(self):
-    #     """Check if the fleet is at an edge, then update positions."""
-    #     self._check_fleet_edges()
-    #     self.aliens.update()
+    def _ship_hit(self):
+        """Respond to the ship being hit by an alien."""
+        if self.stats.ships_left > 0:
+            # Decrement ships_left, and update scoreboard.
+            self.stats.ships_left -= 1
+            # self.sb.prep_ships()
 
-    #     # Look for alien-ship collisions.
-    #     if pygame.sprite.spritecollideany(self.ship, self.aliens):
-    #         self._ship_hit()
+            # Get rid of any remaining bullets and aliens.
+            self.arsenal.arsenal.empty()
+            self.aliens.empty()
 
-    #     # Look for aliens hitting the bottom of the screen.
-    #     self._check_aliens_bottom()
+            # Create a new fleet and center the ship.
+            self.fleet.create_fleet()
+            self.ship.center_ship()
+
+            # Pause.
+            sleep(0.5)
+        else:
+            self.game_active = False
+            pygame.mouse.set_visible(True)
+
+    def _update_aliens(self):
+        """Check if the fleet is at an edge, then update positions."""
+        self.fleet.update()
+
+        # Look for alien-ship collisions.
+        if pygame.sprite.spritecollideany(self.ship, self.aliens):
+            self._ship_hit()
+
+        # Look for aliens hitting the bottom of the screen.
+        self._check_aliens_bottom()
 
     def _update_screen(self):
         """Update images on the screen, and flip to the new screen."""
         self.screen.blit(self.bg, (0, 0))
         self.arsenal.draw()
         self.ship.blitme()
-        # self.aliens.draw(self.screen)
+        self.aliens.draw(self.screen)
 
-        # Draw the score information.
+        # # Draw the score information.
         # self.sb.show_score()
 
-        # Draw the play button if the game is inactive.
+        # # Draw the play button if the game is inactive.
         # if not self.game_active:
             # self.play_button.draw_button()
 
         pygame.display.flip()
 
-    # def _check_aliens_bottom(self):
-    #     """Check if any aliens have reached the bottom of the screen."""
-    #     for alien in self.aliens.sprites():
-    #         if alien.rect.bottom >= self.settings.screen_height:
-    #             # Treat this the same as if the ship got hit. 
-    #             self._ship_hit()
-    #             break
+    def _check_aliens_bottom(self):
+        """Check if any aliens have reached the bottom of the screen."""
+        for alien in self.aliens.sprites():
+            if alien.rect.bottom >= self.settings.screen_height:
+                # Treat this the same as if the ship got hit.
+                self._ship_hit()
+                break
+
 
 if __name__ == '__main__':
     # Make a game instance, and run the game.
