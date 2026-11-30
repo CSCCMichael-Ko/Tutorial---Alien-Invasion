@@ -39,7 +39,7 @@ class Settings:
 
         # Alien settings 
         self.fleet_drop_speed = 10
-        self.alien_file = Path.cwd() / 'images'  'alien0.png'
+        self.alien_file = Path.cwd() / 'images' / 'alien0.png'
 
         # How quickly the game speeds up
         self.speedup_scale = 1.1
