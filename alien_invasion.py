@@ -25,8 +25,8 @@ from scoreboard import Scoreboard
 from button import Button
 from ship import Ship
 from bullet import Bullet
-from alien import Alien
 from arsenal import Arsenal
+from alien_fleet import AlienFleet
 
 class AlienInvasion:
     """Overall class to manage game assets and behavior."""
@@ -57,53 +57,16 @@ class AlienInvasion:
         self.arsenal = Arsenal(self)
         self.laser_sound = pygame.mixer.Sound(self.settings.laser_sound_file)
         self.laser_sound.set_volume(0.5)
-        self.aliens = pygame.sprite.Group()
+        self.fleet = AlienFleet(self)
+        self.aliens = self.fleet.aliens
 
-        self._create_fleet()
+        self.fleet.create_fleet()
 
-        # Start Alien Invasion in an active state (False for this)
-        self.game_active = False
+        # Start Alien Invasion in an active state (Milestone 2)
+        self.game_active = True
 
         # Make the Play Button
         self.play_button = Button(self, "Play")
-
-    def _create_fleet(self):
-        """Create the fleet of aliens."""
-        # Create an alien and keep adding aliens until there's no room left.
-        # Spacing between aliens is one alien width and one alien height.
-        alien = Alien(self)
-        alien_width, alien_height = alien.rect.size
-
-        current_x, current_y = alien_width, alien_height
-        while current_y < (self.settings.screen_height - 3 * alien_height):
-            while current_x < (self.settings.screen_width - 2 * alien_width):
-                self._create_alien(current_x, current_y)
-                current_x += 2 * alien_width
-
-            # Finished a row; reset x value, and increment y value.
-            current_x = alien_width
-            current_y += 2 * alien_height
-
-    def _create_alien(self, x_position, y_position):
-        """Create an alien and place it in a row."""
-        new_alien = Alien(self)
-        new_alien.x = x_position
-        new_alien.rect.x = x_position
-        new_alien.rect.y = y_position
-        self.aliens.add(new_alien)
-
-    def _check_fleet_edges(self):
-        """Respond appropriately if any aliens have reached an edge."""
-        for alien in self.aliens.sprites():
-            if alien.check_edges():
-                self._change_fleet_direction()
-                break
-
-    def _change_fleet_direction(self):
-        """Drop the entire fleet and change the fleet's direction."""
-        for alien in self.aliens.sprites():
-            alien.rect.y += self.settings.fleet_drop_speed
-        self.settings.fleet_direction *= -1
 
     def run_game(self):
         """Start the main loop for the game."""
@@ -151,7 +114,7 @@ class AlienInvasion:
             self.aliens.empty()
 
             # Create a new fleet and center the ship
-            self._create_fleet()
+            self.fleet.create_fleet()
             self.ship.center_ship()
 
             # Hide the mouse cursor
@@ -191,7 +154,7 @@ class AlienInvasion:
         if not self.aliens:
             # Destroy existing bullets and create new fleet.
             self.arsenal.arsenal.empty()
-            self._create_fleet()
+            self.fleet.create_fleet()
             self.settings.increase_speed()
 
             # Increase level.
@@ -210,7 +173,7 @@ class AlienInvasion:
             self.aliens.empty()
 
             # Create a new fleet and center the ship.
-            self._create_fleet()
+            self.fleet.create_fleet()
             self.ship.center_ship()
 
             # Pause.
@@ -221,8 +184,7 @@ class AlienInvasion:
 
     def _update_aliens(self):
         """Check if the fleet is at an edge, then update positions."""
-        self._check_fleet_edges()
-        self.aliens.update()
+        self.fleet.update()
 
         # Look for alien-ship collisions.
         if pygame.sprite.spritecollideany(self.ship, self.aliens):

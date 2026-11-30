@@ -39,7 +39,17 @@ class Settings:
 
         # Alien settings 
         self.fleet_drop_speed = 10
-        self.alien_file = Path.cwd() / 'images' / 'alien0.png'
+        self.alien_file = Path.cwd() / 'images' / 'alien1.png'
+        self.alien_width = 60
+        self.alien_height = 80
+
+        # Fleet formation
+        self.fleet_rows = 8
+        self.fleet_spacing = 1.1
+
+        # Explosion sound
+        # self.explosion_sound_file = 
+        # self.explosion_volume = 
 
         # How quickly the game speeds up
         self.speedup_scale = 1.1
@@ -55,7 +65,7 @@ class Settings:
         """Initialize settings that change throughout the game."""
         self.ship_speed = 2
         self.bullet_speed = 2.5
-        self.alien_speed = 0.7
+        self.alien_speed = 1.5
 
         # fleet_direction of 1 represents right; -1 represents left.
         self.fleet_direction = 1
