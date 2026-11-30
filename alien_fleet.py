@@ -1,3 +1,19 @@
+"""
+Name: Michael Ko
+File Name: alien_fleet.py
+Program Name: Alien Shooter (Retro) - Track #2
+Class: CSCI-1511-W03L (Python Programming)
+Professor: Travis Burke
+Date: 11/29/2026
+Purpose: Class that creates and manages the fleet of aliens 
+Starter Code: Based on Textbook. Functions within the AlienFleet class are from the main AlienInvasion class on alien.invasion.py
+- Watched Video(s) in Blackboard under Chapter 12: Alien Invasion Tutorials
+Source(s) for Alien Assets: 
+- https://www.vecteezy.com/vector-art/1391609-set-of-video-game-space-icons
+- https://mixkit.co/free-sound-effects/space-shooter/
+- https://pixabay.com/sound-effects/search/sound%20spaceship/
+"""
+
 import pygame
 
 from alien import Alien
