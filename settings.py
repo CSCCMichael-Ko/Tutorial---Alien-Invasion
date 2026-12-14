@@ -21,7 +21,7 @@ class Settings:
     """A class to store all settings for Alien Invasion."""
 
     def __init__(self):
-        """Initialize the game's settings."""
+        """Initializes the game settings."""
         # Screen settings
         self.screen_width = 1200
         self.screen_height = 800
@@ -39,13 +39,11 @@ class Settings:
         self.laser_sound_file = Path.cwd() / 'sound' / 'laser_fire.wav'
 
         # Alien settings
-        self.fleet_drop_speed = 10
         self.alien_file = Path.cwd() / 'images' / 'alien1.png'
         self.alien_width = 60
         self.alien_height = 80
 
         # Fleet formation
-        self.fleet_rows = 8
         self.fleet_spacing = 1.1
 
         # Explosion sound
@@ -53,20 +51,26 @@ class Settings:
         self.explosion_volume = 0.6
 
         # How quickly the game speeds up
-        self.speedup_scale = 1.1
+        self.speedup_scale = 1.15
         # How quickly the alien point values increase
         self.score_scale = 1.5
 
-        # Play button settings (Visual)
+        # Progressive difficulty limits
+        self.max_fleet_rows = 8         
+        self.drop_speed_increase = 3   
+        self.max_drop_speed = 30   
+
+        # Play button settings
         self.button_w = 200
         self.button_h = 50
         self.button_color = (0, 135, 50)
 
-        # Text and font settings
+        # Text and font settings 
+        # Web-safe font
         self.text_color = (60, 255, 140) 
         self.button_font_size = 48
         self.HUD_font_size = 30
-        self.font_name = 'couriernew, courier, monospace'
+        self.font_name = 'couriernew,courier,monospace'
         self.font_file = pygame.font.match_font(self.font_name, bold=True)
 
         # HUD life icons
@@ -89,10 +93,14 @@ class Settings:
         self.bg_file = Path(__file__).parent / 'images' / 'background.png'
 
     def initialize_dynamic_settings(self):
-        """Initialize settings that change throughout the game."""
+        """Initializew settings that change throughout the game."""
         self.ship_speed = 2
         self.bullet_speed = 2.5
         self.alien_speed = 1.5
+
+        # The fleet starts small and drops slowly on level 1.
+        self.fleet_rows = 4
+        self.fleet_drop_speed = 10
 
         # fleet_direction of 1 represents right; -1 represents left.
         self.fleet_direction = 1
@@ -101,9 +109,18 @@ class Settings:
         self.alien_points = 50
 
     def increase_speed(self):
-        """Increase speed settings and alien point values."""
+        """Makew the next level harder: faster, bigger fleet, faster drops."""
         self.ship_speed *= self.speedup_scale
         self.bullet_speed *= self.speedup_scale
         self.alien_speed *= self.speedup_scale
 
+        # Adds one row to the wedge, up to the maximum.
+        self.fleet_rows = min(self.fleet_rows + 1, self.max_fleet_rows)
+
+        # Drops further at each edge, up to the maximum.
+        self.fleet_drop_speed = min(
+            self.fleet_drop_speed + self.drop_speed_increase,
+            self.max_drop_speed)
+
         self.alien_points = int(self.alien_points * self.score_scale)
+
