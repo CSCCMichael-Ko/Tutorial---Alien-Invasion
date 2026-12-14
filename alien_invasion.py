@@ -22,8 +22,8 @@ import pygame
 
 from settings import Settings
 from game_stats import GameStats
-# from scoreboard import Scoreboard
-# from button import Button
+from scoreboard import Scoreboard
+from button import Button
 from ship import Ship
 from bullet import Bullet
 from arsenal import Arsenal
@@ -52,7 +52,7 @@ class AlienInvasion:
         # Create an instance to store game statistics,
         # and create a scoreboard
         self.stats = GameStats(self)
-        # self.sb = Scoreboard(self)
+        self.sb = Scoreboard(self)
 
         self.ship = Ship(self)
         self.arsenal = Arsenal(self)
@@ -71,10 +71,10 @@ class AlienInvasion:
         self.fleet.create_fleet()
 
         # Start Alien Invasion in an active state (Milestone 2)
-        self.game_active = True
+        self.game_active = False
 
         # Make the Play Button
-        # self.play_button = Button(self, "Play")
+        self.play_button = Button(self, "Play")
 
     def run_game(self):
         """Start the main loop for the game."""
@@ -99,34 +99,34 @@ class AlienInvasion:
                 self._check_keydown_events(event)
             elif event.type == pygame.KEYUP:
                 self._check_keyup_events(event)
-            # elif event.type == pygame.MOUSEBUTTONDOWN:
-                # mouse_pos = pygame.mouse.get_pos()
-                # self._check_play_button(mouse_pos)
+            elif event.type == pygame.MOUSEBUTTONDOWN:
+                mouse_pos = pygame.mouse.get_pos()
+                self._check_play_button(mouse_pos)
 
-    # def _check_play_button(self, mouse_pos):
-        # """Start a new game when the player clicks Play."""
-        # button_clicked = self.play_button.rect.collidepoint(mouse_pos)
-        # if button_clicked and not self.game_active:
-            # # Reset the game settings
-            # self.settings.initialize_dynamic_settings()
+    def _check_play_button(self, mouse_pos):
+        """Start a new game when the player clicks Play."""
+        button_clicked = self.play_button.rect.collidepoint(mouse_pos)
+        if button_clicked and not self.game_active:
+            # Reset the game settings
+            self.settings.initialize_dynamic_settings()
 
-            # # Reset the game statistics
-            # self.stats.reset_stats()
-            # self.sb.prep_score()
-            # self.sb.prep_level()
-            # self.sb.prep_ships()
-            # self.game_active = True
+            # Reset the game statistics
+            self.stats.reset_stats()
+            self.sb.prep_score()
+            self.sb.prep_level()
+            self.sb.prep_ships()
+            self.game_active = True
 
-            # # Get rid of any remaining bullets and aliens
-            # self.arsenal.arsenal.empty()
-            # self.aliens.empty()
+            # Get rid of any remaining bullets and aliens
+            self.arsenal.arsenal.empty()
+            self.aliens.empty()
 
-            # # Create a new fleet and center the ship
-            # self.fleet.create_fleet()
-            # self.ship.center_ship()
+            # Create a new fleet and center the ship
+            self.fleet.create_fleet()
+            self.ship.center_ship()
 
-            # # Hide the mouse cursor
-            # pygame.mouse.set_visible(False)
+            # Hide the mouse cursor
+            pygame.mouse.set_visible(False)
 
     def _check_keydown_events(self, event):
         """Respond to keypresses."""
@@ -155,10 +155,10 @@ class AlienInvasion:
 
         if collisions:
             self.explosion_sound.play()
-            # for aliens in collisions.values():
-                # self.stats.score += self.settings.alien_points * len(aliens)
-            # self.sb.prep_score()
-            # self.sb.check_high_score()
+            for aliens in collisions.values():
+                self.stats.score += self.settings.alien_points * len(aliens)
+            self.sb.prep_score()
+            self.sb.check_high_score()
 
         if not self.aliens:
             # Destroy existing bullets and create new fleet.
@@ -166,16 +166,16 @@ class AlienInvasion:
             self.fleet.create_fleet()
             self.settings.increase_speed()
 
-            # # Increase level.
-            # self.stats.level += 1
-            # self.sb.prep_level()
+            # Increase level.
+            self.stats.level += 1
+            self.sb.prep_level()
 
     def _ship_hit(self):
         """Respond to the ship being hit by an alien."""
         if self.stats.ships_left > 0:
             # Decrement ships_left, and update scoreboard.
             self.stats.ships_left -= 1
-            # self.sb.prep_ships()
+            self.sb.prep_ships()
 
             # Get rid of any remaining bullets and aliens.
             self.arsenal.arsenal.empty()
@@ -209,12 +209,12 @@ class AlienInvasion:
         self.ship.blitme()
         self.aliens.draw(self.screen)
 
-        # # Draw the score information.
-        # self.sb.show_score()
+        # Draw the score information.
+        self.sb.show_score()
 
-        # # Draw the play button if the game is inactive.
-        # if not self.game_active:
-            # self.play_button.draw_button()
+        # Draw the play button if the game is inactive.
+        if not self.game_active:
+            self.play_button.draw_button()
 
         pygame.display.flip()
 
