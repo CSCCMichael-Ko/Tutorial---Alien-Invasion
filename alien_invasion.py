@@ -22,6 +22,7 @@ import pygame
 
 from settings import Settings
 from game_stats import GameStats
+from hud import HUD
 from scoreboard import Scoreboard
 from button import Button
 from ship import Ship
@@ -49,10 +50,9 @@ class AlienInvasion:
             (self.settings.screen_width, self.settings.screen_height)
             )
 
-        # Create an instance to store game statistics,
-        # and create a scoreboard
+        # Create an instance to store game statistics, and creating a HUD
         self.stats = GameStats(self)
-        self.sb = Scoreboard(self)
+        self.hud = HUD(self)
 
         self.ship = Ship(self)
         self.arsenal = Arsenal(self)
@@ -65,12 +65,17 @@ class AlienInvasion:
         self.explosion_sound = pygame.mixer.Sound(self.settings.explosion_sound_file)
         self.explosion_sound.set_volume(self.settings.explosion_volume)
 
+        # Button click sound
+        self.button_click_sound = pygame.mixer.Sound(
+            self.settings.button_click_file)
+        self.button_click_sound.set_volume(self.settings.button_click_volume)
+
         self.fleet = AlienFleet(self)
         self.aliens = self.fleet.aliens
 
         self.fleet.create_fleet()
 
-        # Start Alien Invasion in an active state (Milestone 2)
+        # Start Alien Invasion in an False state
         self.game_active = False
 
         # Make the Play Button
@@ -94,7 +99,7 @@ class AlienInvasion:
         """Respond to keypresses and mouse events."""
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                sys.exit()
+                self._quit_game()
             elif event.type == pygame.KEYDOWN:
                 self._check_keydown_events(event)
             elif event.type == pygame.KEYUP:
@@ -107,14 +112,16 @@ class AlienInvasion:
         """Start a new game when the player clicks Play."""
         button_clicked = self.play_button.rect.collidepoint(mouse_pos)
         if button_clicked and not self.game_active:
+            # Button click sound
+            self.button_click_sound.play()
+
             # Reset the game settings
             self.settings.initialize_dynamic_settings()
 
             # Reset the game statistics
             self.stats.reset_stats()
-            self.sb.prep_score()
-            self.sb.prep_level()
-            self.sb.prep_ships()
+            self.hud.update_scores()
+            self.hud.update_level()
             self.game_active = True
 
             # Get rid of any remaining bullets and aliens
@@ -128,14 +135,31 @@ class AlienInvasion:
             # Hide the mouse cursor
             pygame.mouse.set_visible(False)
 
+            # Continuous background music while the game is played
+            self._play_music(self.settings.bgm_file, self.settings.bgm_volume)
+
+    def _play_music(self, music_file, volume):
+        """Stops the current music and loops music_file until changed."""
+        pygame.mixer.music.load(str(music_file))
+        pygame.mixer.music.set_volume(volume)
+        pygame.mixer.music.play(-1)
+
+    def _quit_game(self):
+        """Saves the high score, then close the game."""
+        self.stats.save_scores()
+        pygame.quit()
+        sys.exit()
+
     def _check_keydown_events(self, event):
         """Respond to keypresses."""
-        if event.key == pygame.K_RIGHT:
+        if event.key == pygame.K_q:
+            self._quit_game()
+        elif not self.game_active:
+            return
+        elif event.key == pygame.K_RIGHT:
             self.ship.moving_right = True
         elif event.key == pygame.K_LEFT:
             self.ship.moving_left = True
-        elif event.key == pygame.K_q:
-            sys.exit()
         elif event.key == pygame.K_SPACE:
             if self.arsenal.fire_bullets():
                 self.laser_sound.play()
@@ -155,10 +179,8 @@ class AlienInvasion:
 
         if collisions:
             self.explosion_sound.play()
-            for aliens in collisions.values():
-                self.stats.score += self.settings.alien_points * len(aliens)
-            self.sb.prep_score()
-            self.sb.check_high_score()
+            self.stats.update(collisions)
+            self.hud.update_scores()
 
         if not self.aliens:
             # Destroy existing bullets and create new fleet.
@@ -167,21 +189,20 @@ class AlienInvasion:
             self.settings.increase_speed()
 
             # Increase level.
-            self.stats.level += 1
-            self.sb.prep_level()
+            self.stats.update_level()
+            self.hud.update_level()
 
     def _ship_hit(self):
         """Respond to the ship being hit by an alien."""
         if self.stats.ships_left > 0:
             # Decrement ships_left, and update scoreboard.
             self.stats.ships_left -= 1
-            self.sb.prep_ships()
 
             # Get rid of any remaining bullets and aliens.
             self.arsenal.arsenal.empty()
             self.aliens.empty()
 
-            # Create a new fleet and center the ship.
+            # Create a new fleet and centers the ship.
             self.fleet.create_fleet()
             self.ship.center_ship()
 
@@ -190,6 +211,10 @@ class AlienInvasion:
         else:
             self.game_active = False
             pygame.mouse.set_visible(True)
+            self.ship.moving_right = False
+            self.ship.moving_left = False
+            self.stats.save_scores()
+            self._play_music(self.settings.game_over_music_file, self.settings.game_over_music_volume)
 
     def _update_aliens(self):
         """Check if the fleet is at an edge, then update positions."""
@@ -209,8 +234,8 @@ class AlienInvasion:
         self.ship.blitme()
         self.aliens.draw(self.screen)
 
-        # Draw the score information.
-        self.sb.show_score()
+        # Draws the HUD (scores, level, and lives).
+        self.hud.draw()
 
         # Draw the play button if the game is inactive.
         if not self.game_active:
@@ -225,7 +250,6 @@ class AlienInvasion:
                 # Treat this the same as if the ship got hit.
                 self._ship_hit()
                 break
-
 
 if __name__ == '__main__':
     # Make a game instance, and run the game.
