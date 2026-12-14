@@ -1,5 +1,21 @@
-import pygame.font
+"""
+Name: Michael Ko
+File Name: hud.py
+Program Name: Alien Shooter (Retro) - Track #2
+Class: CSCI-1511-W03L (Python Programming)
+Professor: Travis Burke
+Date: 12/13/2026
+Purpose: Tracks scores, levels, and lives on the screen for the Alien Invasion Game (high score, etc.)
+Starter Code: 
+- Based on the Chapter 14 videos located in Unit 8 on Blackboard
+Source(s) for Alien Assets: 
+- https://www.vecteezy.com/vector-art/1391609-set-of-video-game-space-icons
+- https://mixkit.co/free-sound-effects/space-shooter/
+- https://pixabay.com/sound-effects/search/sound%20spaceship/
+- https://soundcloud.com/search?q=Alien%20Game
+"""
 
+import pygame.font
 
 class HUD:
     """A class that draws scores, levels, and lives on the screen."""

@@ -8,10 +8,12 @@ Date: 11/15/2026 (11/29/2026)
 Purpose: Stores game settings (screen, ship, laser, sound, and alien) and pathlib to the images/sound
 Starter Code: Based on the Textbook
 - Watched Video(s) in Blackboard under Chapter 12: Alien Invasion Tutorials
+- Based on the Chapter 14 videos located in Unit 8 on Blackboard
 Source(s) for Alien Assets: 
 - https://www.vecteezy.com/vector-art/1391609-set-of-video-game-space-icons
 - https://mixkit.co/free-sound-effects/space-shooter/
 - https://pixabay.com/sound-effects/search/sound%20spaceship/
+- https://soundcloud.com/search?q=Alien%20Game
 """
 
 from pathlib import Path
