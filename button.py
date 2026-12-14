@@ -4,31 +4,34 @@ class Button:
     """A class to build buttons for the game."""
 
     def __init__(self, ai_game, msg):
-        """Initialize button attributes."""
+        """Initializes button attributes."""
         self.screen = ai_game.screen
         self.screen_rect = self.screen.get_rect()
+        self.settings = ai_game.settings
 
-        # Set the dimensions and properties of the button.
-        self.width, self.height = 200, 50
-        self.button_color = (0, 135, 0)
-        self.text_color = (255, 255, 255)
-        self.font = pygame.font.SysFont(None, 48)
+        # Sets the size and properties of the button.
+        self.width, self.height = (self.settings.button_w, self.settings.button_h)
+        self.button_color = self.settings.button_color
+        self.text_color = self.settings.text_color
+        self.font = pygame.font.Font(self.settings.font_file, self.settings.button_font_size)
 
-        # Build the button's rect object and center it.
+        # Builds the button's rect object and centers it.
         self.rect = pygame.Rect(0, 0, self.width, self.height)
         self.rect.center = self.screen_rect.center
 
-        # The button message needs to be prepped only once.
         self._prep_msg(msg)
 
     def _prep_msg(self, msg):
-        """Turn msg into a rendered image and center text on the button."""
-        self.msg_image = self.font.render(msg, True, self.text_color,
-                self.button_color)
+        """Turn msg into a rendered image and centers text on the button."""
+        self.msg_image = self.font.render(msg, True, self.text_color, None)
         self.msg_image_rect = self.msg_image.get_rect()
         self.msg_image_rect.center = self.rect.center
 
     def draw_button(self):
-        """Draw blank button and then draw message."""
+        """Draws blank button and then draws message."""
         self.screen.fill(self.button_color, self.rect)
         self.screen.blit(self.msg_image, self.msg_image_rect)
+
+    def check_clicked(self, mouse_pos):
+        """Returns True if mouse_pos is inside the button."""
+        return self.rect.collidepoint(mouse_pos)
