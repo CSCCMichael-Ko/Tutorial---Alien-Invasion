@@ -15,6 +15,7 @@ Source(s) for Alien Assets:
 """
 
 from pathlib import Path
+import pygame
 
 class Settings:
     """A class to store all settings for Alien Invasion."""
@@ -30,7 +31,6 @@ class Settings:
         self.ship_limit = 3
         self.ship_file = Path.cwd() / 'images' / 'spaceship.png'
 
-
         # Bullet settings
         self.bullet_width = 15
         self.bullet_height = 45
@@ -38,7 +38,7 @@ class Settings:
         self.bullet_file = Path.cwd() / 'images' / 'laser.png'
         self.laser_sound_file = Path.cwd() / 'sound' / 'laser_fire.wav'
 
-        # Alien settings 
+        # Alien settings
         self.fleet_drop_speed = 10
         self.alien_file = Path.cwd() / 'images' / 'alien1.png'
         self.alien_width = 60
@@ -56,6 +56,32 @@ class Settings:
         self.speedup_scale = 1.1
         # How quickly the alien point values increase
         self.score_scale = 1.5
+
+        # Play button settings (Visual)
+        self.button_w = 200
+        self.button_h = 50
+        self.button_color = (0, 135, 50)
+
+        # Text and font settings
+        self.text_color = (60, 255, 140) 
+        self.button_font_size = 48
+        self.HUD_font_size = 30
+        self.font_name = 'couriernew, courier, monospace'
+        self.font_file = pygame.font.match_font(self.font_name, bold=True)
+
+        # HUD life icons
+        self.life_icon_h = 40
+
+        # Saved high-score file
+        self.scores_file = Path.cwd() / 'file' / 'scores.json'
+
+        # Button click sound, background music, endgame music
+        self.button_click_file = Path.cwd() / 'sound' / 'button_click.wav'
+        self.button_click_volume = 0.7
+        self.bgm_file = Path.cwd() / 'sound' / 'background_music.wav'
+        self.bgm_volume = 0.4
+        self.game_over_music_file = Path.cwd() / 'sound' / 'game_over_music.wav'
+        self.game_over_music_volume = 0.5
 
         self.initialize_dynamic_settings()
 
