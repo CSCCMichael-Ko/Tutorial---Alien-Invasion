@@ -4,6 +4,15 @@ https://youtu.be/qbKPF_o_e5A
 ## Video Link (Milestone #2):
 https://youtu.be/gCz4lg0LgNE
 
+## Video Link (Final Submission):
+https://youtu.be/7dSjU41V1o8
+
+## ACTUAL FINAL VIDEO LINK SUBMISSION:
+https://youtu.be/5lou_PCB6xc
+
+## Presentation Link:
+file:///Users/michaelko/Downloads/Final%20Project%20Slides-2.pdf
+
 # Tutorial - Alien Invasion
 This is the repository for the Tutorial: Alien Invasion
 
