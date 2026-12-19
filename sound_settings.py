@@ -1,3 +1,18 @@
+"""
+Name: Michael Ko
+File Name: sound_settings.py
+Program Name: Alien Shooter (Retro) - Track #2
+Class: CSCI-1511-W03L (Python Programming)
+Professor: Travis Burke
+Date: (12/18/2026)
+Purpose: Loads and plays game sound effects
+Source(s) for Alien Assets: 
+- https://www.vecteezy.com/vector-art/1391609-set-of-video-game-space-icons
+- https://mixkit.co/free-sound-effects/space-shooter/
+- https://pixabay.com/sound-effects/search/sound%20spaceship/
+- https://soundcloud.com/search?q=Alien%20Game
+"""
+
 from pathlib import Path
 import pygame
 
