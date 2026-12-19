@@ -25,12 +25,11 @@ import pygame
 from settings import Settings
 from game_stats import GameStats
 from hud import HUD
-from scoreboard import Scoreboard
 from button import Button
 from ship import Ship
-from bullet import Bullet
 from arsenal import Arsenal
 from alien_fleet import AlienFleet
+from sound_settings import SoundSettings
 
 class AlienInvasion:
     """Overall class to manage game assets and behavior."""
@@ -59,18 +58,7 @@ class AlienInvasion:
         self.ship = Ship(self)
         self.arsenal = Arsenal(self)
 
-        # Laser sound
-        self.laser_sound = pygame.mixer.Sound(self.settings.laser_sound_file)
-        self.laser_sound.set_volume(0.5)
-
-        # Explosion sound
-        self.explosion_sound = pygame.mixer.Sound(self.settings.explosion_sound_file)
-        self.explosion_sound.set_volume(self.settings.explosion_volume)
-
-        # Button click sound
-        self.button_click_sound = pygame.mixer.Sound(
-            self.settings.button_click_file)
-        self.button_click_sound.set_volume(self.settings.button_click_volume)
+        self.sounds = SoundSettings(self)
 
         self.fleet = AlienFleet(self)
         self.aliens = self.fleet.aliens
@@ -115,7 +103,7 @@ class AlienInvasion:
         button_clicked = self.play_button.rect.collidepoint(mouse_pos)
         if button_clicked and not self.game_active:
             # Button click sound
-            self.button_click_sound.play()
+            self.sounds.play_background_music()
 
             # Reset the game settings
             self.settings.initialize_dynamic_settings()
@@ -138,13 +126,7 @@ class AlienInvasion:
             pygame.mouse.set_visible(False)
 
             # Continuous background music while the game is played
-            self._play_music(self.settings.bgm_file, self.settings.bgm_volume)
-
-    def _play_music(self, music_file, volume):
-        """Stops the current music and loops music_file until changed."""
-        pygame.mixer.music.load(str(music_file))
-        pygame.mixer.music.set_volume(volume)
-        pygame.mixer.music.play(-1)
+            self.sounds.play_background_music()
 
     def _quit_game(self):
         """Saves the high score, then close the game."""
@@ -164,8 +146,7 @@ class AlienInvasion:
             self.ship.moving_left = True
         elif event.key == pygame.K_SPACE:
             if self.arsenal.fire_bullets():
-                self.laser_sound.play()
-                self.laser_sound.fadeout(250)
+                self.sounds.play_laser()
 
     def _check_keyup_events(self, event):
         """Respond to key releases."""
@@ -180,15 +161,15 @@ class AlienInvasion:
         collisions = pygame.sprite.groupcollide(self.arsenal.arsenal, self.aliens, True, True)
 
         if collisions:
-            self.explosion_sound.play()
+            self.sounds.play_explosion()
             self.stats.update(collisions)
             self.hud.update_scores()
 
         if not self.aliens:
             # Destroy existing bullets and create new fleet.
             self.arsenal.arsenal.empty()
-            self.fleet.create_fleet()
             self.settings.increase_speed()
+            self.fleet.create_fleet()
 
             # Increase level.
             self.stats.update_level()
@@ -197,7 +178,7 @@ class AlienInvasion:
     def _ship_hit(self):
         """Respond to the ship being hit by an alien."""
         if self.stats.ships_left > 0:
-            # Decrement ships_left, and update scoreboard.
+            # Decrement ships_left.
             self.stats.ships_left -= 1
 
             # Get rid of any remaining bullets and aliens.
@@ -216,7 +197,7 @@ class AlienInvasion:
             self.ship.moving_right = False
             self.ship.moving_left = False
             self.stats.save_scores()
-            self._play_music(self.settings.game_over_music_file, self.settings.game_over_music_volume)
+            self.sounds.play_game_over_music()
 
     def _update_aliens(self):
         """Check if the fleet is at an edge, then update positions."""
