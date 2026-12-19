@@ -100,10 +100,10 @@ class AlienInvasion:
 
     def _check_play_button(self, mouse_pos):
         """Start a new game when the player clicks Play."""
-        button_clicked = self.play_button.rect.collidepoint(mouse_pos)
+        button_clicked = self.play_button.check_clicked(mouse_pos)
         if button_clicked and not self.game_active:
             # Button click sound
-            self.sounds.play_background_music()
+            self.sounds.play_button_click()
 
             # Reset the game settings
             self.settings.initialize_dynamic_settings()
@@ -166,7 +166,7 @@ class AlienInvasion:
             self.hud.update_scores()
 
         if not self.aliens:
-            # Destroy existing bullets and create new fleet.
+            # Destroy existing bullets and create new fleet (increasing difficulty)
             self.arsenal.arsenal.empty()
             self.settings.increase_speed()
             self.fleet.create_fleet()

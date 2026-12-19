@@ -75,11 +75,11 @@ class Settings:
         # Play button settings
         self.button_w = 200
         self.button_h = 50
-        self.button_color = (0, 135, 50)
+        self.button_color = (210, 210, 215)
 
         # Text and font settings
         # Web-safe font
-        self.text_color = (60, 255, 140)
+        self.text_color = (85, 205, 110)
         self.button_font_size = 48
         self.HUD_font_size = 30
         self.font_name = 'couriernew, courier, monospace'
